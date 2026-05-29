@@ -1,0 +1,87 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: login.spec.ts >> PracticeTestAutomation - Login tests >> Test case 1: Positive LogIn test
+- Location: tests\login.spec.ts:8:7
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+```
+Error: expect(locator).toContainText(expected) failed
+
+Locator: locator('body')
+Expected pattern: /Congratulations|successfully logged in/i
+Received string:  "
+Too Many Requests
+The user has sent too many requests
+in a given amount of time.··
+"
+
+Call log:
+  - Expect "toContainText" with timeout 5000ms
+  - waiting for locator('body')
+    6 × locator resolved to <body>…</body>
+      - unexpected value "
+Too Many Requests
+The user has sent too many requests
+in a given amount of time.
+
+
+"
+
+```
+
+```yaml
+- heading "Too Many Requests" [level=1]
+- paragraph: The user has sent too many requests in a given amount of time.
+```
+
+# Test source
+
+```ts
+  1  | import { test, expect } from '../fixtures/testFixtures';
+  2  | import { LoginPage } from '../pages/LoginPage';
+  3  | import { expectError, expectLogoutVisible } from '../utils/commonUtils';
+  4  | 
+  5  | const baseUrl = 'https://practicetestautomation.com/practice-test-login/';
+  6  | 
+  7  | test.describe('PracticeTestAutomation - Login tests', () => {
+  8  |   test('Test case 1: Positive LogIn test', async ({ page, loginData }) => {
+  9  |     const login = new LoginPage(page);
+  10 |     await login.goto(baseUrl);
+  11 |     await login.login(loginData.validUser.username, loginData.validUser.password);
+  12 | 
+  13 |     await expect(page).toHaveURL(/logged-in-successfully/);
+> 14 |     await expect(page.locator('body')).toContainText(/Congratulations|successfully logged in/i);
+     |                                        ^ Error: expect(locator).toContainText(expected) failed
+  15 |     await expectLogoutVisible(page);
+  16 |   });
+  17 | 
+  18 |   test('Test case 2: Negative username test', async ({ page, loginData }) => {
+  19 |     const login = new LoginPage(page);
+  20 |     await login.goto(baseUrl);
+  21 |     await login.login(loginData.wrongUsername.username, loginData.wrongUsername.password);
+  22 | 
+  23 |     await expectError(page, 'Your username is invalid!');
+  24 |   });
+  25 | 
+  26 |   test('Test case 3: Negative password test', async ({ page, loginData }) => {
+  27 |     const login = new LoginPage(page);
+  28 |     await login.goto(baseUrl);
+  29 |     await login.login(loginData.wrongPassword.username, loginData.wrongPassword.password);
+  30 | 
+  31 |     await expectError(page, 'Your password is invalid!');
+  32 |   });
+  33 | });
+  34 | 
+  35 | 
+```

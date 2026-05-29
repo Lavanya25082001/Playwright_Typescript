@@ -1,0 +1,64 @@
+# Instructions
+
+- Following Playwright test failed.
+- Explain why, be concise, respect Playwright best practices.
+- Provide a snippet of code with the fix, if possible.
+
+# Test info
+
+- Name: login.spec.ts >> PracticeTestAutomation - Login tests >> Test case 3: Negative password test
+- Location: tests\login.spec.ts:26:7
+
+# Error details
+
+```
+Test timeout of 30000ms exceeded.
+```
+
+```
+Error: locator.fill: Test timeout of 30000ms exceeded.
+Call log:
+  - waiting for locator('#username')
+
+```
+
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - heading "Too Many Requests" [level=1] [ref=e2]
+  - paragraph [ref=e3]: The user has sent too many requests in a given amount of time.
+```
+
+# Test source
+
+```ts
+  1  | import {Page,Locator} from '@playwright/test';
+  2  | 
+  3  | export class LoginPage{
+  4  |     readonly page: Page;
+  5  |     readonly username: Locator;
+  6  |     readonly password: Locator ;
+  7  |     readonly submitButton: Locator;
+  8  | 
+  9  |     constructor(page: Page){
+  10 |         this.page = page;
+  11 |         this.username = page.locator('#username');
+  12 |         this.password = page.locator('#password');
+  13 |         this.submitButton = page.locator('#submit');
+  14 |     }
+  15 | 
+  16 |     async goto(url:string){
+  17 |         await this.page.goto(url);
+  18 |     }
+  19 | 
+  20 |     async login(username: string, password: string){
+> 21 |         await this.username.fill(username);
+     |                             ^ Error: locator.fill: Test timeout of 30000ms exceeded.
+  22 |         await this.password.fill(password);
+  23 |         await this.submitButton.click();
+  24 |     }
+  25 | 
+  26 | 
+  27 | }
+```
